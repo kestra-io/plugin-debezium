@@ -53,14 +53,24 @@ subprojects {
             force  group: 'com.microsoft.sqlserver', name: 'mssql-jdbc', version: "13.4.0.jre11"
             // SEC-0139: kafka-clients pulls at.yawk.lz4:lz4-java 1.10.2, remove once the platform ships >= 1.11.4.
             force  group: 'at.yawk.lz4', name: 'lz4-java', version: "1.11.4"
-
-            // Platform BOM pins jetty 12.0.31 (CVE-affected); align all jetty 12.0 modules on a fixed version.
-            eachDependency { details ->
-                if (details.requested.group == 'org.eclipse.jetty') {
-                    details.useVersion '12.0.36'
-                }
-            }
         }
+    }
+
+    // Kafka Connect REST server and distributed mode, unused by the embedded engine. Excluded in tests to catch a new use.
+    configurations.matching { it.name in ['runtimeClasspath', 'testRuntimeClasspath'] }.configureEach {
+        // HTTP server, client and servlet API
+        exclude group: 'org.eclipse.jetty'
+        exclude group: 'org.eclipse.jetty.ee10'
+        exclude group: 'jakarta.servlet'
+        // JAX-RS stack
+        exclude group: 'jakarta.ws.rs'
+        exclude group: 'com.fasterxml.jackson.jakarta.rs'
+        exclude group: 'org.glassfish.jersey.containers'
+        exclude group: 'org.glassfish.jersey.core'
+        exclude group: 'org.glassfish.jersey.inject'
+        // Jersey's injection framework, and javassist which only HK2 uses
+        exclude group: 'org.glassfish.hk2'
+        exclude group: 'org.javassist'
     }
 
     dependencies {
@@ -204,6 +214,29 @@ subprojects { Project subproject ->
 
             archiveClassifier.set(null)
             mergeServiceFiles()
+
+            // Optional compression natives (MongoDB driver, Kafka signal channel): keep Linux x86_64/aarch64 and macOS aarch64.
+
+            // zstd-jni
+            exclude 'aix/**', 'win/**', 'freebsd/**', 'darwin/x86_64/**'
+            exclude 'linux/riscv64/**', 'linux/ppc64/**', 'linux/ppc64le/**', 'linux/s390x/**',
+                'linux/i386/**', 'linux/arm/**', 'linux/mips64/**', 'linux/loongarch64/**'
+
+            // snappy-java, x86_64-musl is kept
+            exclude 'org/xerial/snappy/native/Windows/**', 'org/xerial/snappy/native/Mac/x86/**',
+                'org/xerial/snappy/native/Mac/x86_64/**', 'org/xerial/snappy/native/AIX/**',
+                'org/xerial/snappy/native/FreeBSD/**', 'org/xerial/snappy/native/SunOS/**'
+            exclude 'org/xerial/snappy/native/Linux/android-*/**', 'org/xerial/snappy/native/Linux/arm/**',
+                'org/xerial/snappy/native/Linux/armv6/**', 'org/xerial/snappy/native/Linux/armv7/**',
+                'org/xerial/snappy/native/Linux/loongarch64/**', 'org/xerial/snappy/native/Linux/ppc/**',
+                'org/xerial/snappy/native/Linux/ppc64/**', 'org/xerial/snappy/native/Linux/ppc64le/**',
+                'org/xerial/snappy/native/Linux/riscv64/**', 'org/xerial/snappy/native/Linux/s390x/**',
+                'org/xerial/snappy/native/Linux/x86/**'
+
+            // lz4-java, which falls back to pure Java
+            exclude 'net/jpountz/util/darwin/**', 'net/jpountz/util/windows/**', 'net/jpountz/util/linux/i386/**',
+                'net/jpountz/util/linux/ppc64le/**', 'net/jpountz/util/linux/riscv64/**',
+                'net/jpountz/util/linux/s390x/**'
         }
     }
 

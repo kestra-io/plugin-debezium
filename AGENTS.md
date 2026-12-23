@@ -33,6 +33,10 @@ Infrastructure dependencies (Docker Compose services):
 - `postgres`
 - `sqlserver`
 
+### Shadow JAR size
+
+The root `build.gradle` removes the Kafka Connect REST stack from the runtime and test runtime classpaths, and the shared `shadowJar` block drops natives for unsupported platforms. The comments there list what is excluded and why.
+
 ### Key Plugin Classes
 
 **plugin-debezium-db2:**
