@@ -15,9 +15,12 @@ import java.util.Set;
  * which has its own class-name, URL and local-file options. `properties` is flow-author input, so
  * those keys are a code-execution / file-access path into the worker and are refused rather than
  * silently dropped.
+ *
+ * `response.http.headers.config` is refused too: Kafka validates it with Jetty, which the plugin does
+ * not ship.
  */
 final class PropertiesGuard {
-    /** Debezium / Kafka Connect options whose value is a fully-qualified class name. */
+    /** Debezium / Kafka Connect options whose value is a fully-qualified class name, unless noted. */
     private static final Set<String> DENIED_KEYS = Set.of(
         "config.providers",
         "connector.class",
@@ -26,6 +29,8 @@ final class PropertiesGuard {
         "offset.storage",
         "post.processors",
         "predicates",
+        // not class-valued: Kafka's validator calls Jetty, which the plugin does not ship
+        "response.http.headers.config",
         "schema.history.internal",
         "sourceinfo.struct.maker",
         "topic.naming.strategy",
@@ -214,9 +219,9 @@ final class PropertiesGuard {
     private static IllegalArgumentException reject(String key) {
         return new IllegalArgumentException(
             "The property '" + key + "' is not allowed: it can load a class into the worker, read or " +
-                "write local files, redirect the connection, or move Debezium internal storage. Remove it " +
-                "from `properties`. There is no override; if a safe parameter is blocked in error, please " +
-                "open an issue."
+                "write local files, redirect the connection, move Debezium internal storage, or need a " +
+                "library the plugin does not ship. Remove it from `properties`. There is no override; if a safe " +
+                "parameter is blocked in error, please open an issue."
         );
     }
 }
