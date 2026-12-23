@@ -215,7 +215,7 @@ subprojects { Project subproject ->
             archiveClassifier.set(null)
             mergeServiceFiles()
 
-            // Optional compression natives (MongoDB driver, Kafka signal channel): keep Linux x86_64/aarch64 and macOS aarch64.
+            // Optional compression natives (MongoDB driver, Kafka signal channel): keep Linux x86_64/aarch64, plus macOS aarch64 for zstd-jni and snappy (not lz4).
 
             // zstd-jni
             exclude 'aix/**', 'win/**', 'freebsd/**', 'darwin/x86_64/**'

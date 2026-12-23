@@ -42,6 +42,8 @@ class PropertiesGuardTest {
         // Kafka Connect config providers: the embedded worker instantiates these classes in its constructor
         "config.providers",
         "config.providers.evil.class",
+        // needs Jetty, which the plugin does not ship
+        "response.http.headers.config",
         // JDBC pass-through, both prefixes Debezium strips
         "database.allowLoadLocalInfile",
         "database.allowUrlInLocalInfile",
