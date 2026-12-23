@@ -37,6 +37,12 @@ Infrastructure dependencies (Docker Compose services):
 
 The root `build.gradle` removes the Kafka Connect REST stack from the runtime and test runtime classpaths, and the shared `shadowJar` block drops natives for unsupported platforms. The comments there list what is excluded and why.
 
+`plugin-debezium-oracle` stays at about 69 MB, above the 50 MB target, on purpose:
+
+- Infinispan, Ehcache and the libraries they bring in (about 21 MB) are Debezium's alternative LogMiner buffers. A flow can select them with `log.mining.buffer.type` in `properties`, so removing them is a breaking change.
+- Kafka clients, the Debezium DDL parser and the Oracle JDBC driver are required. The Oracle XML and i18n libraries serve `XMLType` columns and non-default character sets.
+- Guava is used by the bundled Protobuf utilities, and plugin classloaders are isolated, so do not count on the core to provide it.
+
 ### Key Plugin Classes
 
 **plugin-debezium-db2:**
