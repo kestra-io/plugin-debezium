@@ -94,9 +94,9 @@ public abstract class PostgresService {
         }
     }
 
-    private static Object readPem(RunContext runContext, String vars) throws IllegalVariableEvaluationException, IOException {
+    private static Object readPem(String pem) throws IOException {
         try (
-            StringReader reader = new StringReader(runContext.render(vars));
+            StringReader reader = new StringReader(pem);
             PEMParser pemParser = new PEMParser(reader)
         ) {
             return pemParser.readObject();
@@ -114,7 +114,7 @@ public abstract class PostgresService {
         throws IOException, IllegalVariableEvaluationException, OperatorCreationException, PKCSException {
         PostgresService.addProvider();
 
-        Object pemObject = readPem(runContext, vars);
+        Object pemObject = readPem(vars);
 
         PrivateKeyInfo keyInfo;
         if (pemObject instanceof PEMEncryptedKeyPair) {

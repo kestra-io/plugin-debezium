@@ -435,10 +435,10 @@ public abstract class AbstractDebeziumTask extends Task implements RunnableTask<
         if (this.properties != null) {
             var userProps = runContext.render(this.properties).asMap(String.class, String.class);
             if (userProps.containsKey("name")) {
-                effectiveName = runContext.render(userProps.get("name"));
+                effectiveName = userProps.get("name");
             }
             if (userProps.containsKey("topic.prefix")) {
-                effectiveTopicPrefix = runContext.render(userProps.get("topic.prefix"));
+                effectiveTopicPrefix = userProps.get("topic.prefix");
             }
         }
 
@@ -775,10 +775,9 @@ public abstract class AbstractDebeziumTask extends Task implements RunnableTask<
 
         if (this.properties != null) {
             for (Map.Entry<String, String> entry : runContext.render(this.properties).asMap(String.class, String.class).entrySet()) {
-                String key = runContext.render(entry.getKey());
-                PropertiesGuard.ensureAllowed(key);
+                PropertiesGuard.ensureAllowed(entry.getKey());
 
-                props.setProperty(key, runContext.render(entry.getValue()));
+                props.setProperty(entry.getKey(), entry.getValue());
             }
         }
 
